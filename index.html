@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="manifest.json" />
+  <title>MISSION 2027 – Daily Completion Counter</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --gold: #facc15;
+      --danger: #ef4444;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 20px;
+    }
+
+    .ring-container {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: grid;
+      place-items: center;
+    }
+
+    svg {
+      transform: rotate(-90deg);
+      width: 196px;
+      height: 196px;
+    }
+
+    circle {
+      fill: none;
+      stroke-width: 12;
+    }
+
+    .ring-bg {
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .ring-fill {
+      stroke: url(#grad);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .count-main {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .pct-main {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .label-small {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toggle-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent-2);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      color: #061018;
+      padding: 15px 18px;
+      font-size: 15px;
+    }
+
+    .today-status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .today-status.done {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+
+    .btn-danger.confirm {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .milestone-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .milestone-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .achieved-badge {
+      font-size: 18px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .next-target-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .appreciation-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(34, 197, 94, 0.14));
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .appreciation-box.visible {
+      display: block;
+    }
+
+    .appreciation-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .appreciation-text {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .milestone {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .milestone.reached {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .m-pct {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .m-days {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .m-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .celebration-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 18, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .celebration-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .celebration-card {
+      background: linear-gradient(160deg, #172236 0%, #101726 100%);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 22px;
+      max-width: 400px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    .celebration-trophy {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .celebration-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .celebration-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .celebration-msg {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s linear forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="confettiLayer" class="confetti-layer"></div>
+
+  <main class="app">
+    <header class="header">
+      <div class="badge">365 DAYS • ONE MISSION</div>
+      <h1>MISSION 2027</h1>
+      <p id="headerSubtitle" class="subtitle">Limit: 1 completed day per calendar day.</p>
+    </header>
+
+    <section class="card">
+      <div class="ring-wrap">
+        <div class="ring-container">
+          <svg viewBox="0 0 196 196">
+            <defs>
+              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#22c55e" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="98" cy="98" r="82" />
+            <circle id="ringFill" class="ring-fill" cx="98" cy="98" r="82" />
+          </svg>
+          <div class="ring-center">
+            <div id="countDisplay" class="count-main">0 / 365</div>
+            <div id="pctDisplay" class="pct-main">0.00%</div>
+            <div class="label-small">YEARLY COMPLETION</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div id="remainingDisplay" class="stat-num">365</div>
+          <div class="stat-label">Days remaining</div>
+        </div>
+        <div class="stat-box">
+          <div id="completedDisplay" class="stat-num">0</div>
+          <div class="stat-label">Days completed</div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Daily One Only</div>
+          <div id="toggleDesc" class="toggle-desc">Allow only 1 completion per calendar day</div>
+        </div>
+        <label class="switch" aria-label="Toggle Daily One Only mode">
+          <input id="dailyOneToggle" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="completeBtn" class="btn-primary">Complete today's target (+1)</button>
+        <div id="todayStatus" class="today-status">Available today (limit: 1 per day)</div>
+        <div class="secondary-row">
+          <button id="undoBtn" class="btn-secondary">Undo</button>
+          <button id="resetBtn" class="btn-danger">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <span>Milestones</span>
+        <span id="milestoneSummary" style="font-size: 12px; color: var(--muted);">0 / 8 reached</span>
+      </div>
+
+      <div class="milestone-banner">
+        <div class="milestone-banner-top">
+          <div>
+            <div class="stat-label" style="text-align: left;">Milestone Achieved</div>
+            <div id="achievedPctDisplay" class="achieved-badge">0% (None yet)</div>
+          </div>
+          <div id="nextMilestoneLabel" class="next-target-text">Next: 25% (92d left)</div>
+        </div>
+        <div class="progress-meta">
+          <span id="milestoneProgressText">0 / 92 days to 25%</span>
+          <span id="milestoneProgressPct">0.0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="milestoneProgressFill" class="progress-fill"></div>
+        </div>
+        <div id="appreciationBox" class="appreciation-box">
+          <div id="appreciationTitle" class="appreciation-title"></div>
+          <div id="appreciationText" class="appreciation-text"></div>
+        </div>
+      </div>
+
+      <div id="milestonesGrid" class="milestones"></div>
+    </section>
+
+    <div class="footer-note">
+      Progress and settings are saved automatically in this browser on your device.
+    </div>
+  </main>
+
+  <div id="celebrationModal" class="celebration-backdrop" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+    <div class="celebration-card">
+      <div id="celebrationTrophy" class="celebration-trophy">🏆</div>
+      <div id="celebrationTag" class="celebration-tag">MILESTONE UNLOCKED</div>
+      <h2 id="celebrationTitle" class="celebration-title">25% Achieved!</h2>
+      <p id="celebrationMsg" class="celebration-msg"></p>
+      <button id="closeCelebrationBtn" class="btn-primary" style="width: 100%;" type="button">Keep Going, Aditya</button>
+    </div>
+  </div>
+
+  <script>
+    const FRIEND_NAME = "Aditya";
+    const TOTAL_DAYS = 365;
+    const STORAGE_KEY = "mission_2027_completed_days_v1";
+    const LAST_DATE_KEY = "mission_2027_last_completed_date_v1";
+    const DAILY_ONE_KEY = "mission_2027_daily_one_only_v1";
+    const MILESTONES = [
+      {
+        pct: 25,
+        days: 92,
+        trophy: "🥉",
+        title: `25% Quarter-Year Champion, ${FRIEND_NAME}!`,
+        message: `92 days locked in, ${FRIEND_NAME}! You built real momentum and proved you can show up day after day.`
+      },
+      {
+        pct: 50,
+        days: 183,
+        trophy: "🥈",
+        title: `50% Halfway Legend, ${FRIEND_NAME}!`,
+        message: `183 days completed—you crossed the halfway mark of Mission 2027, ${FRIEND_NAME}. Consistency is your superpower!`
+      },
+      {
+        pct: 75,
+        days: 274,
+        trophy: "🥇",
+        title: `75% Three-Quarter Powerhouse, ${FRIEND_NAME}!`,
+        message: `274 days done, ${FRIEND_NAME}! Most people quit long before here—you are in the final stretch now.`
+      },
+      {
+        pct: 80,
+        days: 292,
+        trophy: "🔥",
+        title: `80% Unstoppable Streak, ${FRIEND_NAME}!`,
+        message: `292 days achieved, ${FRIEND_NAME}! Your discipline is rock solid—keep pushing toward the finish line.`
+      },
+      {
+        pct: 85,
+        days: 311,
+        trophy: "⚡",
+        title: `85% Elite Focus, ${FRIEND_NAME}!`,
+        message: `311 days complete, ${FRIEND_NAME}! Only 54 days stand between you and total victory.`
+      },
+      {
+        pct: 90,
+        days: 329,
+        trophy: "🚀",
+        title: `90% Final Countdown, ${FRIEND_NAME}!`,
+        message: `329 days conquered, ${FRIEND_NAME}! You are in the top 10% stretch—finish strong!`
+      },
+      {
+        pct: 95,
+        days: 347,
+        trophy: "💎",
+        title: `95% Almost at the Summit, ${FRIEND_NAME}!`,
+        message: `347 days completed, ${FRIEND_NAME}! Just 18 days left to complete the entire 365-day mission.`
+      },
+      {
+        pct: 100,
+        days: 365,
+        trophy: "👑",
+        title: `100% MISSION 2027 COMPLETE, ${FRIEND_NAME}!`,
+        message: `365 out of 365 days, ${FRIEND_NAME}! Extraordinary commitment—you conquered every single day of your mission!`
+      }
+    ];
+
+    const RADIUS = 82;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+    const ringFill = document.getElementById("ringFill");
+    const countDisplay = document.getElementById("countDisplay");
+    const pctDisplay = document.getElementById("pctDisplay");
+    const remainingDisplay = document.getElementById("remainingDisplay");
+    const completedDisplay = document.getElementById("completedDisplay");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const toggleDesc = document.getElementById("toggleDesc");
+    const dailyOneToggle = document.getElementById("dailyOneToggle");
+    const completeBtn = document.getElementById("completeBtn");
+    const todayStatus = document.getElementById("todayStatus");
+    const undoBtn = document.getElementById("undoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const milestonesGrid = document.getElementById("milestonesGrid");
+    const milestoneSummary = document.getElementById("milestoneSummary");
+    const achievedPctDisplay = document.getElementById("achievedPctDisplay");
+    const nextMilestoneLabel = document.getElementById("nextMilestoneLabel");
+    const milestoneProgressText = document.getElementById("milestoneProgressText");
+    const milestoneProgressPct = document.getElementById("milestoneProgressPct");
+    const milestoneProgressFill = document.getElementById("milestoneProgressFill");
+    const appreciationBox = document.getElementById("appreciationBox");
+    const appreciationTitle = document.getElementById("appreciationTitle");
+    const appreciationText = document.getElementById("appreciationText");
+    const celebrationModal = document.getElementById("celebrationModal");
+    const celebrationTrophy = document.getElementById("celebrationTrophy");
+    const celebrationTag = document.getElementById("celebrationTag");
+    const celebrationTitle = document.getElementById("celebrationTitle");
+    const celebrationMsg = document.getElementById("celebrationMsg");
+    const closeCelebrationBtn = document.getElementById("closeCelebrationBtn");
+    const confettiLayer = document.getElementById("confettiLayer");
+
+    ringFill.style.strokeDasharray = CIRCUMFERENCE;
+
+    function getLocalDateString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function loadCount() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = parseInt(raw, 10);
+        if (Number.isNaN(parsed)) return 0;
+        return Math.min(TOTAL_DAYS, Math.max(0, parsed));
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveCount(val) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(val));
+      } catch {}
+    }
+
+    function loadLastDate() {
+      try {
+        return localStorage.getItem(LAST_DATE_KEY) || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function saveLastDate(dateStr) {
+      try {
+        if (dateStr) {
+          localStorage.setItem(LAST_DATE_KEY, dateStr);
+        } else {
+          localStorage.removeItem(LAST_DATE_KEY);
+        }
+      } catch {}
+    }
+
+    function loadDailyOneOnly() {
+      try {
+        const raw = localStorage.getItem(DAILY_ONE_KEY);
+        if (raw === null) return true;
+        return raw === "true";
+      } catch {
+        return true;
+      }
+    }
+
+    function saveDailyOneOnly(enabled) {
+      try {
+        localStorage.setItem(DAILY_ONE_KEY, String(enabled));
+      } catch {}
+    }
+
+    let completed = loadCount();
+    let lastCompletedDate = loadLastDate();
+    let dailyOneOnly = loadDailyOneOnly();
+    let confirmReset = false;
+    let resetTimer = null;
+
+    dailyOneToggle.checked = dailyOneOnly;
+
+    function launchConfetti() {
+      confettiLayer.innerHTML = "";
+      const colors = ["#38bdf8", "#22c55e", "#facc15", "#f472b6", "#a78bfa"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        piece.style.animationDuration = `${1.9 + Math.random() * 1.1}s`;
+        confettiLayer.appendChild(piece);
+      }
+      setTimeout(() => {
+        confettiLayer.innerHTML = "";
+      }, 3400);
+    }
+
+    function showMilestoneCelebration(milestone) {
+      celebrationTrophy.textContent = milestone.trophy;
+      celebrationTag.textContent = `${milestone.pct}% MILESTONE • ${milestone.days} DAYS`;
+      celebrationTitle.textContent = milestone.title;
+      celebrationMsg.textContent = milestone.message;
+      celebrationModal.classList.add("open");
+      launchConfetti();
+    }
+
+    function resetConfirmState() {
+      confirmReset = false;
+      resetBtn.textContent = "Reset";
+      resetBtn.classList.remove("confirm");
+      if (resetTimer) {
+        clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+    }
+
+    function renderMilestones() {
+      let reachedCount = 0;
+      let highestMilestone = null;
+      let nextMilestone = null;
+
+      milestonesGrid.innerHTML = MILESTONES.map((m) => {
+        const reached = completed >= m.days;
+        if (reached) {
+          reachedCount++;
+          highestMilestone = m;
+        } else if (!nextMilestone) {
+          nextMilestone = m;
+        }
+        return `
+          <div class="milestone ${reached ? "reached" : ""}">
+            <div>
+              <div class="m-pct">${m.pct}%</div>
+              <div class="m-days">${m.days} days</div>
+            </div>
+            <div class="m-status">${reached ? "Done" : ""}</div>
+          </div>
+        `;
+      }).join("");
+
+      milestoneSummary.textContent = `${reachedCount} / ${MILESTONES.length} reached`;
+      achievedPctDisplay.textContent = highestMilestone
+        ? `${highestMilestone.pct}% Achieved`
+        : "0% (None yet)";
+
+      if (highestMilestone) {
+        appreciationBox.classList.add("visible");
+        appreciationTitle.textContent = `${highestMilestone.trophy} ${highestMilestone.title}`;
+        appreciationText.textContent = highestMilestone.message;
+      } else {
+        appreciationBox.classList.remove("visible");
+      }
+
+      if (nextMilestone) {
+        const prevDays = highestMilestone ? highestMilestone.days : 0;
+        const span = Math.max(1, nextMilestone.days - prevDays);
+        const intoSpan = Math.min(span, Math.max(0, completed - prevDays));
+        const stepPct = ((intoSpan / span) * 100).toFixed(1);
+        const daysLeft = Math.max(0, nextMilestone.days - completed);
+
+        nextMilestoneLabel.textContent = `Next: ${nextMilestone.pct}% (${daysLeft}d left)`;
+        milestoneProgressText.textContent = `${completed} / ${nextMilestone.days} days to ${nextMilestone.pct}%`;
+        milestoneProgressPct.textContent = `${stepPct}%`;
+        milestoneProgressFill.style.width = `${stepPct}%`;
+      } else {
+        nextMilestoneLabel.textContent = "All milestones complete!";
+        milestoneProgressText.textContent = "365 / 365 days completed";
+        milestoneProgressPct.textContent = "100.0%";
+        milestoneProgressFill.style.width = "100%";
+      }
+    }
+
+    function render() {
+      const today = getLocalDateString();
+      const completedToday = lastCompletedDate === today;
+      const remaining = TOTAL_DAYS - completed;
+      const pct = ((completed / TOTAL_DAYS) * 100).toFixed(2);
+      const offset = CIRCUMFERENCE - (completed / TOTAL_DAYS) * CIRCUMFERENCE;
+
+      ringFill.style.strokeDashoffset = offset;
+      countDisplay.textContent = `${completed} / ${TOTAL_DAYS}`;
+      pctDisplay.textContent = `${pct}%`;
+      remainingDisplay.textContent = remaining;
+      completedDisplay.textContent = completed;
+
+      headerSubtitle.textContent = dailyOneOnly
+        ? "Limit: 1 completed day per calendar day."
+        : "Daily limit off: add days freely toward 365.";
+      toggleDesc.textContent = dailyOneOnly
+        ? "ON — Allow only 1 completion per calendar day"
+        : "OFF — Allow multiple +1 taps in the same day";
+
+      if (completed >= TOTAL_DAYS) {
+        completeBtn.disabled = true;
+        completeBtn.textContent = "Mission Complete (365/365)";
+        todayStatus.textContent = "All 365 days completed";
+        todayStatus.className = "today-status done";
+      } else if (dailyOneOnly && completedToday) {
+        completeBtn.disabled = true;
+        completeBtn.textContent = "Completed Today (+1 Locked)";
+        todayStatus.textContent = `Already logged for ${today}. Toggle off or come back tomorrow.`;
+        todayStatus.className = "today-status done";
+      } else {
+        completeBtn.disabled = false;
+        completeBtn.textContent = "Complete today's target (+1)";
+        todayStatus.textContent = dailyOneOnly
+          ? `Available today (${today}) • 1 per day`
+          : `Daily one-only is OFF • Tap +1 anytime`;
+        todayStatus.className = "today-status";
+      }
+
+      undoBtn.disabled = completed <= 0;
+
+      renderMilestones();
+    }
+
+    dailyOneToggle.addEventListener("change", () => {
+      dailyOneOnly = dailyOneToggle.checked;
+      saveDailyOneOnly(dailyOneOnly);
+      resetConfirmState();
+      render();
+    });
+
+    completeBtn.addEventListener("click", () => {
+      const today = getLocalDateString();
+      if (completed >= TOTAL_DAYS) return;
+      if (dailyOneOnly && lastCompletedDate === today) return;
+
+      completed += 1;
+      lastCompletedDate = today;
+      saveCount(completed);
+      saveLastDate(lastCompletedDate);
+      resetConfirmState();
+      render();
+
+      const unlockedMilestone = MILESTONES.find((m) => m.days === completed);
+      if (unlockedMilestone) {
+        showMilestoneCelebration(unlockedMilestone);
+      }
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (completed > 0) {
+        completed -= 1;
+        saveCount(completed);
+        const today = getLocalDateString();
+        if (lastCompletedDate === today) {
+          lastCompletedDate = "";
+          saveLastDate("");
+        }
+        resetConfirmState();
+        render();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!confirmReset) {
+        confirmReset = true;
+        resetBtn.textContent = "Confirm Reset";
+        resetBtn.classList.add("confirm");
+        resetTimer = setTimeout(resetConfirmState, 3500);
+        return;
+      }
+      completed = 0;
+      lastCompletedDate = "";
+      saveCount(completed);
+      saveLastDate("");
+      resetConfirmState();
+      render();
+    });
+
+    closeCelebrationBtn.addEventListener("click", () => {
+      celebrationModal.classList.remove("open");
+    });
+
+    celebrationModal.addEventListener("click", (e) => {
+      if (e.target === celebrationModal) {
+        celebrationModal.classList.remove("open");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
