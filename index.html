@@ -1081,16 +1081,13 @@
       }
 
       if (nextMilestone) {
-        const prevDays = highestMilestone ? highestMilestone.days : 0;
-        const span = Math.max(1, nextMilestone.days - prevDays);
-        const intoSpan = Math.min(span, Math.max(0, completed - prevDays));
-        const stepPct = ((intoSpan / span) * 100).toFixed(1);
+        const stepPct = ((completed / nextMilestone.days) * 100).toFixed(1);
         const daysLeft = Math.max(0, nextMilestone.days - completed);
 
         nextMilestoneLabel.textContent = `Next: ${nextMilestone.pct}% (${daysLeft}d left)`;
         milestoneProgressText.textContent = `${completed} / ${nextMilestone.days} days to ${nextMilestone.pct}%`;
         milestoneProgressPct.textContent = `${stepPct}%`;
-        milestoneProgressFill.style.width = `${stepPct}%`;
+        milestoneProgressFill.style.width = `${Math.min(100, Number(stepPct))}%`;
       } else {
         nextMilestoneLabel.textContent = "All milestones complete!";
         milestoneProgressText.textContent = "365 / 365 days completed";

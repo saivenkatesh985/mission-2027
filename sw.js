@@ -1,4 +1,4 @@
-const CACHE_NAME = "mission-2027-v4";
+const CACHE_NAME = "mission-2027-v5";
 const ASSETS = [
   "/mission-2027/",
   "/mission-2027/index.html",
