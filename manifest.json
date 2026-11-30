@@ -1,10 +1,30 @@
 {
+  "id": "https://saivenkatesh985.github.io/mission-2027/",
   "name": "MISSION 2027",
   "short_name": "Mission 2027",
-  "description": "365-day daily completion counter for Mission 2027.",
-  "start_url": "./index.html",
+  "description": "365-day habit completion tracker for Aditya with milestones and sync backup.",
+  "start_url": "/mission-2027/",
+  "scope": "/mission-2027/",
   "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en",
+  "dir": "ltr",
   "background_color": "#0b0f17",
   "theme_color": "#0b0f17",
-  "icons": []
+  "categories": ["productivity", "lifestyle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
