@@ -1,0 +1,10 @@
+{
+  "name": "MISSION 2027",
+  "short_name": "Mission 2027",
+  "description": "365-day daily completion counter for Mission 2027.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": []
+}
