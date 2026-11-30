@@ -76,6 +76,26 @@
       margin-top: 4px;
     }
 
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-pill.offline {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--gold);
+      border-color: rgba(250, 204, 21, 0.35);
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -434,6 +454,29 @@
       color: #4ade80;
     }
 
+    .name-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .name-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
     .sync-desc {
       font-size: 12px;
       color: var(--muted);
@@ -591,6 +634,7 @@
       <div class="badge">365 DAYS • ONE MISSION</div>
       <h1>MISSION 2027</h1>
       <p id="headerSubtitle" class="subtitle">Limit: 1 completed day per calendar day.</p>
+      <div id="networkStatusPill" class="status-pill">Online • Sync Ready</div>
     </header>
 
     <section class="card">
@@ -678,10 +722,14 @@
 
     <section class="card">
       <div class="section-title">
-        <span>Backup & Transfer Across Browsers</span>
+        <span>User Name, Backup & Transfer</span>
+      </div>
+      <div class="name-row">
+        <input id="userNameInput" class="name-input" type="text" maxlength="32" placeholder="Enter user name (default: Aditya)" aria-label="Custom user name" />
+        <button id="saveNameBtn" class="btn-secondary" type="button">Save Name</button>
       </div>
       <p class="sync-desc">
-        Each browser stores its own progress separately. Copy your Sync Code or download a backup file to move your count into another browser or device.
+        Each browser stores its own progress separately. Copy your Sync Code or download a backup file to move your count and custom name into another browser or device.
       </p>
       <div class="secondary-row">
         <button id="copySyncBtn" class="btn-secondary" type="button">Copy Sync Code</button>
@@ -695,7 +743,7 @@
     </section>
 
     <div class="footer-note">
-      Progress is stored per browser on your device. Use Backup & Transfer if you switch browsers.
+      Progress is stored per browser on your device and works offline. Use Backup & Transfer if you switch browsers.
     </div>
   </main>
 
@@ -705,74 +753,79 @@
       <div id="celebrationTag" class="celebration-tag">MILESTONE UNLOCKED</div>
       <h2 id="celebrationTitle" class="celebration-title">25% Achieved!</h2>
       <p id="celebrationMsg" class="celebration-msg"></p>
-      <button id="closeCelebrationBtn" class="btn-primary" style="width: 100%;" type="button">Keep Going, Aditya</button>
+      <button id="closeCelebrationBtn" class="btn-primary" style="width: 100%;" type="button">Keep Going</button>
     </div>
   </div>
 
   <script>
-    const FRIEND_NAME = "Aditya";
+    const DEFAULT_NAME = "Aditya";
     const TOTAL_DAYS = 365;
     const STORAGE_KEY = "mission_2027_completed_days_v1";
     const LAST_DATE_KEY = "mission_2027_last_completed_date_v1";
     const DAILY_ONE_KEY = "mission_2027_daily_one_only_v1";
-    const MILESTONES = [
-      {
-        pct: 25,
-        days: 92,
-        trophy: "🥉",
-        title: `25% Quarter-Year Champion, ${FRIEND_NAME}!`,
-        message: `92 days locked in, ${FRIEND_NAME}! You built real momentum and proved you can show up day after day.`
-      },
-      {
-        pct: 50,
-        days: 183,
-        trophy: "🥈",
-        title: `50% Halfway Legend, ${FRIEND_NAME}!`,
-        message: `183 days completed—you crossed the halfway mark of Mission 2027, ${FRIEND_NAME}. Consistency is your superpower!`
-      },
-      {
-        pct: 75,
-        days: 274,
-        trophy: "🥇",
-        title: `75% Three-Quarter Powerhouse, ${FRIEND_NAME}!`,
-        message: `274 days done, ${FRIEND_NAME}! Most people quit long before here—you are in the final stretch now.`
-      },
-      {
-        pct: 80,
-        days: 292,
-        trophy: "🔥",
-        title: `80% Unstoppable Streak, ${FRIEND_NAME}!`,
-        message: `292 days achieved, ${FRIEND_NAME}! Your discipline is rock solid—keep pushing toward the finish line.`
-      },
-      {
-        pct: 85,
-        days: 311,
-        trophy: "⚡",
-        title: `85% Elite Focus, ${FRIEND_NAME}!`,
-        message: `311 days complete, ${FRIEND_NAME}! Only 54 days stand between you and total victory.`
-      },
-      {
-        pct: 90,
-        days: 329,
-        trophy: "🚀",
-        title: `90% Final Countdown, ${FRIEND_NAME}!`,
-        message: `329 days conquered, ${FRIEND_NAME}! You are in the top 10% stretch—finish strong!`
-      },
-      {
-        pct: 95,
-        days: 347,
-        trophy: "💎",
-        title: `95% Almost at the Summit, ${FRIEND_NAME}!`,
-        message: `347 days completed, ${FRIEND_NAME}! Just 18 days left to complete the entire 365-day mission.`
-      },
-      {
-        pct: 100,
-        days: 365,
-        trophy: "👑",
-        title: `100% MISSION 2027 COMPLETE, ${FRIEND_NAME}!`,
-        message: `365 out of 365 days, ${FRIEND_NAME}! Extraordinary commitment—you conquered every single day of your mission!`
-      }
-    ];
+    const USER_NAME_KEY = "mission_2027_user_name_v1";
+
+    function getMilestones(nameVal) {
+      const name = (nameVal || "").trim() || DEFAULT_NAME;
+      return [
+        {
+          pct: 25,
+          days: 92,
+          trophy: "🥉",
+          title: `25% Quarter-Year Champion, ${name}!`,
+          message: `92 days locked in, ${name}! You built real momentum and proved you can show up day after day.`
+        },
+        {
+          pct: 50,
+          days: 183,
+          trophy: "🥈",
+          title: `50% Halfway Legend, ${name}!`,
+          message: `183 days completed—you crossed the halfway mark of Mission 2027, ${name}. Consistency is your superpower!`
+        },
+        {
+          pct: 75,
+          days: 274,
+          trophy: "🥇",
+          title: `75% Three-Quarter Powerhouse, ${name}!`,
+          message: `274 days done, ${name}! Most people quit long before here—you are in the final stretch now.`
+        },
+        {
+          pct: 80,
+          days: 292,
+          trophy: "🔥",
+          title: `80% Unstoppable Streak, ${name}!`,
+          message: `292 days achieved, ${name}! Your discipline is rock solid—keep pushing toward the finish line.`
+        },
+        {
+          pct: 85,
+          days: 311,
+          trophy: "⚡",
+          title: `85% Elite Focus, ${name}!`,
+          message: `311 days complete, ${name}! Only 54 days stand between you and total victory.`
+        },
+        {
+          pct: 90,
+          days: 329,
+          trophy: "🚀",
+          title: `90% Final Countdown, ${name}!`,
+          message: `329 days conquered, ${name}! You are in the top 10% stretch—finish strong!`
+        },
+        {
+          pct: 95,
+          days: 347,
+          trophy: "💎",
+          title: `95% Almost at the Summit, ${name}!`,
+          message: `347 days completed, ${name}! Just 18 days left to complete the entire 365-day mission.`
+        },
+        {
+          pct: 100,
+          days: 365,
+          trophy: "👑",
+          title: `100% MISSION 2027 COMPLETE, ${name}!`,
+          message: `365 out of 365 days, ${name}! Extraordinary commitment—you conquered every single day of your mission!`
+        }
+      ];
+    }
 
     const RADIUS = 82;
     const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -783,6 +836,7 @@
     const remainingDisplay = document.getElementById("remainingDisplay");
     const completedDisplay = document.getElementById("completedDisplay");
     const headerSubtitle = document.getElementById("headerSubtitle");
+    const networkStatusPill = document.getElementById("networkStatusPill");
     const toggleDesc = document.getElementById("toggleDesc");
     const dailyOneToggle = document.getElementById("dailyOneToggle");
     const completeBtn = document.getElementById("completeBtn");
@@ -806,6 +860,8 @@
     const celebrationMsg = document.getElementById("celebrationMsg");
     const closeCelebrationBtn = document.getElementById("closeCelebrationBtn");
     const confettiLayer = document.getElementById("confettiLayer");
+    const userNameInput = document.getElementById("userNameInput");
+    const saveNameBtn = document.getElementById("saveNameBtn");
     const copySyncBtn = document.getElementById("copySyncBtn");
     const downloadBackupBtn = document.getElementById("downloadBackupBtn");
     const syncCodeInput = document.getElementById("syncCodeInput");
@@ -873,13 +929,40 @@
       } catch {}
     }
 
+    function loadUserName() {
+      try {
+        const raw = (localStorage.getItem(USER_NAME_KEY) || "").trim();
+        return raw ? raw.slice(0, 32) : DEFAULT_NAME;
+      } catch {
+        return DEFAULT_NAME;
+      }
+    }
+
+    function saveUserName(nameVal) {
+      const cleaned = ((nameVal || "").trim() || DEFAULT_NAME).slice(0, 32);
+      try {
+        localStorage.setItem(USER_NAME_KEY, cleaned);
+      } catch {}
+      return cleaned;
+    }
+
     let completed = loadCount();
     let lastCompletedDate = loadLastDate();
     let dailyOneOnly = loadDailyOneOnly();
+    let userName = loadUserName();
     let confirmReset = false;
     let resetTimer = null;
 
     dailyOneToggle.checked = dailyOneOnly;
+    userNameInput.value = userName;
+
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      networkStatusPill.textContent = online
+        ? "Online • Sync Ready"
+        : "Offline Mode • Saved Locally";
+      networkStatusPill.className = online ? "status-pill" : "status-pill offline";
+    }
 
     function showSyncStatus(msg, isError = false) {
       syncFeedback.textContent = msg;
@@ -888,7 +971,8 @@
 
     function buildSyncPayload() {
       return {
-        v: 1,
+        v: 2,
+        userName,
         completed,
         lastCompletedDate,
         dailyOneOnly
@@ -912,6 +996,9 @@
         throw new Error("Invalid day count in backup.");
       }
       return {
+        userName: typeof data.userName === "string" && data.userName.trim()
+          ? data.userName.trim().slice(0, 32)
+          : DEFAULT_NAME,
         completed: count,
         lastCompletedDate: typeof data.lastCompletedDate === "string" ? data.lastCompletedDate : "",
         dailyOneOnly: typeof data.dailyOneOnly === "boolean" ? data.dailyOneOnly : true
@@ -940,6 +1027,7 @@
       celebrationTag.textContent = `${milestone.pct}% MILESTONE • ${milestone.days} DAYS`;
       celebrationTitle.textContent = milestone.title;
       celebrationMsg.textContent = milestone.message;
+      closeCelebrationBtn.textContent = `Keep Going, ${userName}`;
       celebrationModal.classList.add("open");
       launchConfetti();
     }
@@ -955,11 +1043,12 @@
     }
 
     function renderMilestones() {
+      const milestones = getMilestones(userName);
       let reachedCount = 0;
       let highestMilestone = null;
       let nextMilestone = null;
 
-      milestonesGrid.innerHTML = MILESTONES.map((m) => {
+      milestonesGrid.innerHTML = milestones.map((m) => {
         const reached = completed >= m.days;
         if (reached) {
           reachedCount++;
@@ -978,7 +1067,7 @@
         `;
       }).join("");
 
-      milestoneSummary.textContent = `${reachedCount} / ${MILESTONES.length} reached`;
+      milestoneSummary.textContent = `${reachedCount} / ${milestones.length} reached`;
       achievedPctDisplay.textContent = highestMilestone
         ? `${highestMilestone.pct}% Achieved`
         : "0% (None yet)";
@@ -1054,6 +1143,13 @@
       renderMilestones();
     }
 
+    saveNameBtn.addEventListener("click", () => {
+      userName = saveUserName(userNameInput.value);
+      userNameInput.value = userName;
+      showSyncStatus(`Saved user name: ${userName}.`);
+      render();
+    });
+
     dailyOneToggle.addEventListener("change", () => {
       dailyOneOnly = dailyOneToggle.checked;
       saveDailyOneOnly(dailyOneOnly);
@@ -1073,7 +1169,7 @@
       resetConfirmState();
       render();
 
-      const unlockedMilestone = MILESTONES.find((m) => m.days === completed);
+      const unlockedMilestone = getMilestones(userName).find((m) => m.days === completed);
       if (unlockedMilestone) {
         showMilestoneCelebration(unlockedMilestone);
       }
@@ -1114,7 +1210,7 @@
       syncCodeInput.value = code;
       try {
         await navigator.clipboard.writeText(code);
-        showSyncStatus(`Sync Code copied (${completed}/365 days). Paste it in your other browser.`);
+        showSyncStatus(`Sync Code copied (${userName}, ${completed}/365 days). Paste it in your other browser.`);
       } catch {
         syncCodeInput.select();
         showSyncStatus("Sync Code generated in the box below—copy and paste it into your other browser.");
@@ -1129,12 +1225,14 @@
       a.download = `mission-2027-backup-${completed}d.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showSyncStatus(`Downloaded backup file (${completed}/365 days).`);
+      showSyncStatus(`Downloaded backup file (${userName}, ${completed}/365 days).`);
     });
 
     restoreSyncBtn.addEventListener("click", () => {
       try {
         const restored = parseSyncInput(syncCodeInput.value);
+        userName = saveUserName(restored.userName);
+        userNameInput.value = userName;
         completed = restored.completed;
         lastCompletedDate = restored.lastCompletedDate;
         dailyOneOnly = restored.dailyOneOnly;
@@ -1144,7 +1242,7 @@
         saveDailyOneOnly(dailyOneOnly);
         resetConfirmState();
         render();
-        showSyncStatus(`Restored ${completed} / ${TOTAL_DAYS} days into this browser.`);
+        showSyncStatus(`Restored ${userName}: ${completed} / ${TOTAL_DAYS} days into this browser.`);
       } catch (err) {
         showSyncStatus(err.message || "Invalid Sync Code.", true);
       }
@@ -1160,12 +1258,16 @@
       }
     });
 
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       });
     }
 
+    updateNetworkStatus();
     render();
   </script>
 </body>

@@ -2,7 +2,7 @@
   "id": "https://saivenkatesh985.github.io/mission-2027/",
   "name": "MISSION 2027",
   "short_name": "Mission 2027",
-  "description": "365-day habit completion tracker for Aditya with milestones and sync backup.",
+  "description": "365-day habit completion tracker with custom user name, milestones, offline mode, and sync backup.",
   "start_url": "/mission-2027/",
   "scope": "/mission-2027/",
   "display": "standalone",
